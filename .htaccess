@@ -1,5 +1,16 @@
 RewriteEngine On
 
+# PWA (panel): the manifest and the service worker are never cached, so the installed
+# app picks up new names and icons right away
+<IfModule mod_headers.c>
+    <FilesMatch "^(manifest\.json|sw\.js)$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+        Header unset ETag
+    </FilesMatch>
+</IfModule>
+
 <FilesMatch "\.(?:md|yml|yaml|ini|env)$">
     Order allow,deny
     Deny from all

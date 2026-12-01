@@ -1,4 +1,4 @@
-const CACHE_NAME = 'typper-pwa-v1';
+const CACHE_NAME = 'typper-pwa-v2';
 
 self.addEventListener('install', event => {
   self.skipWaiting();
@@ -16,6 +16,10 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
+  // manifest.json always comes from the network: the installed app needs its latest name and icons
+  if (new URL(event.request.url).pathname.endsWith('/manifest.json')) {
+    return;
+  }
   // Simple network-first approach, or just let network pass through for a simple installation
   event.respondWith(
     fetch(event.request).catch(() => {
