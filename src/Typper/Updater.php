@@ -40,6 +40,10 @@ class Updater
         if ($releaseData === null) {
             return ['success' => false, 'message' => $error];
         }
+        include $rootDir . '/about.php'; // $version
+        if (version_compare(ltrim($releaseData['tag_name'], 'v'), ltrim($version, 'v'), '<=')) {
+            return ['success' => true, 'message' => "Você já usa a versão mais recente ({$version})."];
+        }
         $assets = $releaseData['assets'] ?? [];
         
         $zipUrl = '';
