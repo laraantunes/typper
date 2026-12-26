@@ -42,6 +42,30 @@ if (empty($_SESSION['typper_logged_in'])) {
                     </a>
                 </div>
 
+                <!-- Alterar Senha -->
+                <div class="glass-panel" style="padding: 2rem;">
+                    <h3 style="margin-top: 0; margin-bottom: 1rem; color: var(--color-cyan);">Alterar senha</h3>
+                    <p style="color: var(--color-text-muted); margin-bottom: 1.5rem; line-height: 1.6;">
+                        Ao trocar a senha do painel, os outros dispositivos conectados precisam entrar de novo.
+                    </p>
+                    <form id="password-form">
+                        <div class="form-group">
+                            <label class="form-label" for="current_password">Senha atual</label>
+                            <input type="password" class="form-control" id="current_password" name="current_password" autocomplete="current-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="new_password">Nova senha (mínimo de 8 caracteres)</label>
+                            <input type="password" class="form-control" id="new_password" name="new_password" autocomplete="new-password" minlength="8" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="new_password_confirm">Confirmar nova senha</label>
+                            <input type="password" class="form-control" id="new_password_confirm" name="new_password_confirm" autocomplete="new-password" minlength="8" required>
+                        </div>
+                        <div id="password-alert" role="status"></div>
+                        <button type="submit" id="btn-password" class="btn btn-primary" style="width: 100%;">Alterar senha</button>
+                    </form>
+                </div>
+
                 <!-- Atualização de Sistema -->
                 <div class="glass-panel" style="padding: 2rem;">
                     <h3 style="margin-top: 0; margin-bottom: 1rem; color: var(--color-cyan);">Atualização de Sistema</h3>
@@ -104,6 +128,43 @@ if (empty($_SESSION['typper_logged_in'])) {
             } finally {
                 btnUpdate.disabled = false;
                 btnUpdate.innerHTML = originalHtml;
+            }
+        });
+
+        const passwordForm = document.getElementById('password-form');
+        const passwordAlert = document.getElementById('password-alert');
+        const btnPassword = document.getElementById('btn-password');
+
+        function showPasswordAlert(message, success) {
+            const box = document.createElement('div');
+            box.className = 'alert ' + (success ? 'alert-success' : 'alert-error');
+            box.textContent = message;
+            passwordAlert.replaceChildren(box);
+        }
+
+        passwordForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            passwordAlert.replaceChildren();
+
+            if (passwordForm.new_password.value !== passwordForm.new_password_confirm.value) {
+                showPasswordAlert('A nova senha e a confirmação não coincidem.', false);
+                return;
+            }
+
+            btnPassword.disabled = true;
+            btnPassword.textContent = 'Alterando...';
+            try {
+                const response = await fetch('password_action.php', { method: 'POST', body: new FormData(passwordForm) });
+                const data = await response.json();
+                showPasswordAlert(data.message || 'Erro desconhecido', data.success);
+                if (data.success) {
+                    passwordForm.reset();
+                }
+            } catch (err) {
+                showPasswordAlert('Falha ao se comunicar com o servidor.', false);
+            } finally {
+                btnPassword.disabled = false;
+                btnPassword.textContent = 'Alterar senha';
             }
         });
     </script>
