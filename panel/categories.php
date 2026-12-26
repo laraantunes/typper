@@ -33,14 +33,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'save') {
         $title = trim($_POST['title'] ?? '');
         $description = trim($_POST['description'] ?? '');
-        $old_slug = $_POST['old_slug'] ?? '';
+        $old_slug = preg_replace('/[^a-z0-9\-]/', '', $_POST['old_slug'] ?? '');
+        $is_rename = $old_slug !== '' && $old_slug !== $slug && isset($categories[$old_slug]);
 
         if (empty($slug) || empty($title)) {
             $error = "O Slug e o Título são obrigatórios.";
+        } elseif ($old_slug !== $slug && isset($categories[$slug])) {
+            $error = "Já existe uma categoria com o slug \"{$slug}\".";
+        } elseif ($is_rename && !\Typper\ContentFiles::moveCategory($old_slug, $slug)) {
+            $error = "Não foi possível mover os conteúdos: a pasta \"{$slug}\" já tem arquivos ou não pode ser alterada.";
         } else {
-            // Remove old key if slug changed
-            if ($old_slug && $old_slug !== $slug && isset($categories[$old_slug])) {
-                unset($categories[$old_slug]);
+            if ($is_rename) {
+                // Troca a chave mantendo a ordem das categorias
+                $keys = array_map(fn($key) => (string) $key === $old_slug ? $slug : $key, array_keys($categories));
+                $categories = array_combine($keys, $categories);
             }
 
             $categories[$slug] = [
@@ -57,6 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!is_dir($contents_dir)) {
                     @mkdir($contents_dir, 0755, true);
                 }
+                \Typper\ContentFiles::clearCache();
                 $success = "Categoria salva com sucesso!";
             } else {
                 $error = "Erro ao salvar o arquivo de categorias.";
@@ -243,6 +250,14 @@ if ($base_url === '\\' || $base_url === '/') {
                     .replace(/-+/g, '-')
                     .replace(/^-|-$/g, '');
             }
+        }
+
+        function newCategory() {
+            document.getElementById('modal-title').innerText = 'Nova Categoria';
+            for (const id of ['cat-old-slug', 'cat-slug', 'cat-title', 'cat-desc']) {
+                document.getElementById(id).value = '';
+            }
+            document.getElementById('modal-categoria').classList.add('active');
         }
 
         function editCategory(slug, title, desc) {

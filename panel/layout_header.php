@@ -37,7 +37,7 @@ if (!isset($base_url)) {
                 Novo Conteúdo
             </a>
         <?php elseif ($current_page === 'categories.php'): ?>
-            <button onclick="document.getElementById('modal-categoria').classList.add('active')" class="btn btn-primary">Nova Categoria</button>
+            <button onclick="newCategory()" class="btn btn-primary">Nova Categoria</button>
         <?php elseif ($current_page === 'editor.php'): ?>
             <?php if (!empty($_GET['slug'])): ?>
                 <a href="<?= $base_url ?>/<?= htmlspecialchars($_GET['slug']) ?>" target="_blank" class="btn btn-secondary" title="Abrir em nova guia">

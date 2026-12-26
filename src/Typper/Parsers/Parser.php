@@ -1,7 +1,7 @@
 <?php
 namespace Typper\Parsers;
 
-use Symfony\Component\Yaml\Yaml;
+use Typper\FrontMatter;
 use Typper\Skeleton\ContentParserInterface;
 
 class Parser
@@ -21,23 +21,8 @@ class Parser
 
         $rawContent = file_get_contents($filePath);
         
-        // Separa metadados do conteúdo baseado no formato ==== ou ----
-        $parts = preg_split('/^(?:===|---)\s*$/m', $rawContent, 2);
-        
-        if (count($parts) > 1) {
-            $metadataStr = trim($parts[0]);
-            $markdownStr = trim($parts[1]);
-            
-            // Suporta yaml nativamente
-            try {
-                $metadata = Yaml::parse($metadataStr) ?? [];
-            } catch (\Exception $e) {
-                $metadata = []; // Fallback seguro
-            }
-        } else {
-            $metadata = [];
-            $markdownStr = trim($rawContent);
-        }
+        ['meta' => $metadata, 'body' => $body] = FrontMatter::parse($rawContent);
+        $markdownStr = trim($body);
 
         $htmlContent = $this->contentParser->parse($markdownStr);
 

@@ -70,13 +70,10 @@ class ThemeManager implements ThemeManagerInterface
         $content = $this->getContentFromPath($lookupPath);
         
         // Bloqueia a visualização de conteúdos não publicados se não estiver logado
-        if (!$content->notFound && !$content->published) {
-            if (session_status() === PHP_SESSION_NONE) {
-                session_start();
-            }
-            if (empty($_SESSION['typper_logged_in'])) {
-                $content->notFound = true;
-            }
+        // (a sessão é aberta aqui, antes de qualquer saída, pois as listas do tema também a consultam)
+        $isLoggedIn = typper_is_logged_in();
+        if (!$content->notFound && !$content->published && !$isLoggedIn) {
+            $content->notFound = true;
         }
 
         if (!$content->notFound) {

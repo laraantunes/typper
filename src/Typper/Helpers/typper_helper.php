@@ -192,6 +192,23 @@ function auto_seo(?\Typper\Skeleton\ContentInterface $content = null, ?\Typper\S
 }
 
 /**
+ * Tells if the visitor is logged in the panel (they can see unpublished contents).
+ * The panel keeps its sessions in its own folder, so they must be opened with its configuration.
+ *
+ * @return bool
+ */
+function typper_is_logged_in(): bool
+{
+    if (session_status() === PHP_SESSION_NONE) {
+        if (empty($_COOKIE[session_name()]) || headers_sent()) {
+            return false;
+        }
+        require_once __DIR__ . '/../../../panel/session.php';
+    }
+    return !empty($_SESSION['typper_logged_in']);
+}
+
+/**
  * Gets all uncategorized contents (root level posts)
  *
  * @return \Typper\Content[]
@@ -202,10 +219,7 @@ function get_uncategorized_contents(): array
     $path = config('app.contentsPath');
     if (!is_dir($path)) return $contents;
     
-    if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-        session_start();
-    }
-    $isLoggedIn = !empty($_SESSION['typper_logged_in']);
+    $isLoggedIn = typper_is_logged_in();
     
     $files = glob(rtrim($path, '/\\') . '/*.md');
     if ($files) {
@@ -240,10 +254,7 @@ function get_contents_by_tag(string $tag): array
     $path = config('app.contentsPath');
     if (!is_dir($path)) return $contents;
     
-    if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-        session_start();
-    }
-    $isLoggedIn = !empty($_SESSION['typper_logged_in']);
+    $isLoggedIn = typper_is_logged_in();
     
     $tagLower = mb_strtolower(trim($tag));
     

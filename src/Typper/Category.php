@@ -74,10 +74,7 @@ class Category implements CategoryInterface
         $path = config('app.contentsPath').DIRECTORY_SEPARATOR.$this->slug;
         if (!is_dir($path)) return $contents;
         
-        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-            session_start();
-        }
-        $isLoggedIn = !empty($_SESSION['typper_logged_in']);
+        $isLoggedIn = typper_is_logged_in();
         
         foreach (Finder::findFiles('*.md')->in($path) as $key => $file) {
             $content = Content::fromFilePath($file);

@@ -31,28 +31,12 @@ if ($slug) {
     $file_path = __DIR__ . '/../contents/' . ($category ? $category . '/' : '') . $slug . '.md';
     if (file_exists($file_path)) {
         $content = file_get_contents($file_path);
-        $parts = explode('===', $content, 2);
-        
-        if (count($parts) > 1) {
-            $meta = trim($parts[0]);
-            $markdown = ltrim($parts[1]);
-            
-            if (preg_match('/title:\s*(.*)/i', $meta, $matches)) {
-                $title = trim($matches[1]);
-            }
-            if (preg_match('/type:\s*(.*)/i', $meta, $matches)) {
-                $type = trim($matches[1]);
-            }
-            if (preg_match('/tags:\s*(?:\[)?([^\]\n]+)(?:\])?/i', $meta, $matches)) {
-                $tags = trim($matches[1]);
-            }
-            if (preg_match('/published:\s*(.*)/i', $meta, $matches)) {
-                $pub_val = strtolower(trim($matches[1]));
-                $published = ($pub_val === 'true' || $pub_val === '1');
-            }
-        } else {
-            $markdown = trim($content);
-        }
+        ['meta' => $meta, 'body' => $markdown] = \Typper\FrontMatter::parse($content);
+        $markdown = ltrim($markdown);
+        $title = $meta['title'] ?? '';
+        $type = is_string($meta['type'] ?? null) ? $meta['type'] : 'post';
+        $published = \Typper\FrontMatter::isPublished($meta);
+        $tags = implode(', ', $meta['tags'] ?? []);
     }
 }
 
@@ -197,7 +181,7 @@ if ($base_url === '\\' || $base_url === '/') {
         <?php include 'layout_header.php'; ?>
 
         <main>
-            <div id="alert-container"></div>
+            <div id="alert-container"><?php if (isset($_GET['saved'])): ?><div class="alert alert-success">Conteúdo salvo com sucesso!</div><?php endif; ?></div>
             
             <form id="editor-form" class="glass-panel" style="padding: 2rem; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(36, 36, 62, 0.5);">
                 <div class="form-row">
@@ -737,11 +721,13 @@ if ($base_url === '\\' || $base_url === '/') {
         // Slug autogenerate
         const titleInput = document.getElementById('title');
         const slugInput = document.getElementById('slug');
-        const originalSlug = "<?= addslashes($slug) ?>";
-        const originalCategory = "<?= addslashes($category) ?>";
+        // Caminho do conteúdo salvo; vazio enquanto ele for novo
+        let originalSlug = <?= json_encode($slug) ?>;
+        let originalCategory = <?= json_encode($category) ?>;
 
         if (!originalSlug) {
             titleInput.addEventListener('input', function() {
+                if (originalSlug) return; // já foi salvo: o endereço não muda sozinho
                 slugInput.value = this.value.toLowerCase()
                     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
                     .replace(/[^a-z0-9]/g, '-')
@@ -806,11 +792,21 @@ if ($base_url === '\\' || $base_url === '/') {
                 
                 if (data.success) {
                     alertContainer.innerHTML = '<div class="alert alert-success">Conteúdo salvo com sucesso!</div>';
+                    const isNew = !originalSlug;
+                    const moved = !isNew && (originalSlug !== data.slug || originalCategory !== data.category);
+                    originalSlug = data.slug;
+                    originalCategory = data.category;
+                    slugInput.value = data.slug;
+
+                    const newurl = window.location.pathname + '?slug=' + encodeURIComponent((data.category ? data.category + '/' : '') + data.slug);
+                    if (moved) {
+                        // As imagens mudaram de endereço: recarrega para o editor usar os novos links
+                        window.location.replace(newurl + '&saved=1');
+                        return;
+                    }
                     // Atualiza a URL sem recarregar caso seja novo
-                    if (!originalSlug && history.pushState) {
-                        const fullSlug = category ? category + '/' + slug : slug;
-                        const newurl = window.location.protocol + "//" + window.location.host + window.location.pathname + '?slug=' + encodeURIComponent(fullSlug);
-                        window.history.pushState({path:newurl}, '', newurl);
+                    if (isNew) {
+                        window.history.replaceState({}, '', newurl);
                     }
                 } else {
                     alertContainer.innerHTML = '<div class="alert alert-error">Erro: ' + (data.error || 'Desconhecido') + '</div>';

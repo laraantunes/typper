@@ -166,9 +166,7 @@ class Content implements ContentInterface
         $content->subtitle = $array['subtitle'] ?? '';
         $content->content = $array['content'] ?? '';
         $content->author = $array['author'] ?? config('author');
-        if (!empty($array['published'])) {
-            $content->published = $array['published'];
-        }
+        $content->published = FrontMatter::isPublished($array);
         if (!empty($array['creationDate'])) {
             $content->creationDate = $array['creationDate'];
         } else {

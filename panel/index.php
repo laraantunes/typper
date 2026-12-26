@@ -23,6 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $file_path = $contents_dir . '/' . $delete_slug . '.md';
         if (file_exists($file_path)) {
             unlink($file_path);
+            \Typper\ContentFiles::clearCache();
         }
     }
 }
@@ -59,36 +60,15 @@ foreach ($dir as $fileinfo) {
 
         // Ler metadados rudimentar para listar
         $content = file_get_contents($fileinfo->getPathname());
-        $parts = explode('===', $content, 2);
-        
-        $title = $slug;
-        $type = 'post';
-        $published = true;
-        
-        $tags = [];
-        $markdown = '';
-        if (count($parts) > 1) {
-            $meta = trim($parts[0]);
-            $markdown = strtolower(trim($parts[1]));
-            if (preg_match('/title:\s*(.*)/i', $meta, $matches)) {
-                $title = trim($matches[1]);
-            }
-            if (preg_match('/type:\s*(.*)/i', $meta, $matches)) {
-                $type = trim($matches[1]);
-            }
-            if (preg_match('/tags:\s*(?:\[)?([^\]\n]+)(?:\])?/i', $meta, $matches)) {
-                $tags_str = trim($matches[1]);
-                $tags = array_filter(array_map('trim', explode(',', $tags_str)));
-                foreach ($tags as $t) {
-                    $all_tags[$t] = true;
-                }
-            }
-            if (preg_match('/published:\s*(.*)/i', $meta, $matches)) {
-                $pub_val = strtolower(trim($matches[1]));
-                $published = ($pub_val === 'true' || $pub_val === '1');
-            }
-        } else {
-            $markdown = strtolower(trim($content));
+        ['meta' => $meta, 'body' => $markdown] = \Typper\FrontMatter::parse($content);
+        $markdown = strtolower(trim($markdown));
+        $title = $meta['title'] ?? '';
+        $title = $title !== '' ? $title : $slug;
+        $type = is_string($meta['type'] ?? null) ? $meta['type'] : 'post';
+        $published = \Typper\FrontMatter::isPublished($meta);
+        $tags = $meta['tags'] ?? [];
+        foreach ($tags as $t) {
+            $all_tags[$t] = true;
         }
         
         $has_media = false;
