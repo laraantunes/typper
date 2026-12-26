@@ -9,7 +9,11 @@ RUN apt-get update && apt-get install -y \
     unzip \
     libzip-dev \
     dos2unix \
-    && docker-php-ext-install zip \
+    libpng-dev \
+    libjpeg62-turbo-dev \
+    libwebp-dev \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install zip gd \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
