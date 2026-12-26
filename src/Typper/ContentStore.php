@@ -320,17 +320,51 @@ class ContentStore
      */
     public static function brokenLinks(string $baseUrl = ''): array
     {
-        $known = array_flip(self::paths()) + array_flip(array_keys(self::categories())) + Redirects::all() + ['' => 1, 'home' => 1];
+        $known = array_flip(self::paths()) + array_flip(array_keys(self::categories())) + Redirects::all() + array_flip(self::ignoredLinks()) + ['' => 1, 'home' => 1];
         $broken = [];
         foreach (self::paths() as $path) {
             self::eachLink(file_get_contents(self::file($path)), $baseUrl, function ($target) use (&$broken, $known, $path) {
-                if (!isset($known[$target]) && !preg_match('#^(files|tag|panel|themes|media-cache|public)(/|$)|\.\w{2,5}$#', $target)) {
+                if (!isset($known[$target]) && !preg_match('#^(files|tag|panel|themes|media-cache|public)(/|$)|\.\w{2,5}$#', $target) && !self::servedOutside($target)) {
                     $broken[] = ['path' => $path, 'target' => $target];
                 }
                 return null;
             });
         }
         return $broken;
+    }
+
+    /**
+     * Is there another project in this address? Apache serves folders and files that exist before Typper
+     */
+    protected static function servedOutside(string $target): bool
+    {
+        if (preg_match('#(^|/)\.|^(cache|config|contents|src|vendor)(/|$)#i', $target)) {
+            return false;
+        }
+        $path = self::root() . '/' . $target;
+        return is_file($path) || is_file($path . '/index.php') || is_file($path . '/index.html');
+    }
+
+    /**
+     * Addresses that the user told the check to accept (config/ignored-links.yml)
+     */
+    public static function ignoredLinks(): array
+    {
+        $file = self::root() . '/config/ignored-links.yml';
+        return is_file($file) ? array_values(array_filter((array) Yaml::parseFile($file), 'is_string')) : [];
+    }
+
+    public static function ignoreLink(string $target, bool $ignore): void
+    {
+        $target = trim($target, '/');
+        if ($target === '') {
+            return;
+        }
+        $links = array_values(array_diff(self::ignoredLinks(), [$target]));
+        if ($ignore) {
+            $links[] = $target;
+        }
+        self::write(self::root() . '/config/ignored-links.yml', Yaml::dump($links));
     }
 
     // ----- Categories

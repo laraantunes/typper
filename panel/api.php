@@ -124,7 +124,7 @@ $read = [
     'checks' => function () use ($base) {
         $root = ContentStore::root();
         $blocked = array_values(array_filter(['contents', 'files', 'cache', 'config', 'panel/data'], fn($dir) => !is_writable(is_dir("{$root}/{$dir}") ? "{$root}/{$dir}" : dirname("{$root}/{$dir}"))));
-        return ['blocked' => $blocked, 'links' => ContentStore::brokenLinks($base), 'alt' => count(array_filter(MediaLibrary::all(), fn($item) => $item['alt'] === '')), 'zip' => class_exists('ZipArchive'), 'gd' => function_exists('imagecreatefromstring')];
+        return ['blocked' => $blocked, 'links' => ContentStore::brokenLinks($base), 'ignored' => ContentStore::ignoredLinks(), 'alt' => count(array_filter(MediaLibrary::all(), fn($item) => $item['alt'] === '')), 'zip' => class_exists('ZipArchive'), 'gd' => function_exists('imagecreatefromstring')];
     },
     'latest' => function () {
         global $version;
@@ -189,6 +189,7 @@ $write = [
         return [];
     },
     'cache' => fn() => [ContentStore::clearCache()] ? [] : [],
+    'link-ignore' => fn() => [ContentStore::ignoreLink(input('target'), input('on') === '1')] ? [] : [],
     'redirect-delete' => fn() => [Redirects::remove(input('from'))] ? [] : [],
     'backup-inspect' => fn() => Backup::inspect($_FILES['backup']['tmp_name'] ?? ''),
     'backup-restore' => fn() => Backup::restore($_FILES['backup']['tmp_name'] ?? ''),

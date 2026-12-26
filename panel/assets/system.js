@@ -59,8 +59,9 @@ async function renderChecks() {
     try {
         const result = await api('checks');
         const row = (ok, title, text) => `<div class="row"><div><strong>${title}</strong><div class="muted">${text}</div></div><span class="st" data-s="${ok ? 'published' : 'draft'}">${ok ? 'Tudo certo' : 'Atenção'}</span></div>`;
+        const ignored = result.ignored.length ? `<details class="ignored"${$('.ignored', box)?.open ? ' open' : ''}><summary>${plural(result.ignored.length, 'endereço ignorado', 'endereços ignorados')}</summary>${result.ignored.map((t) => `<div><code>/${esc(t)}</code> <button type="button" class="tag" data-unignore="${esc(t)}" aria-label="Voltar a verificar /${esc(t)}">Voltar a verificar</button></div>`).join('')}</details>` : '';
         box.innerHTML = row(!result.blocked.length, 'Permissão de escrita', result.blocked.length ? `O PHP não consegue gravar em: <code>${result.blocked.map(esc).join(', ')}</code>` : 'Conteúdos, imagens, cache e configurações')
-            + row(!result.links.length, 'Links entre conteúdos', result.links.length ? result.links.slice(0, 20).map((l) => `<a href="${esc(editorUrl(l.path))}">${esc(l.path)}</a> aponta para <code>/${esc(l.target)}</code>, que não existe`).join('<br>') + (result.links.length > 20 ? `<br>e mais ${result.links.length - 20}` : '') : 'Nenhum link quebrado')
+            + row(!result.links.length, 'Links entre conteúdos', (result.links.length ? result.links.slice(0, 20).map((l) => `<a href="${esc(editorUrl(l.path))}">${esc(l.path)}</a> aponta para <code>/${esc(l.target)}</code>, que não existe <button type="button" class="tag" data-ignore="${esc(l.target)}" aria-label="Ignorar /${esc(l.target)}">Ignorar</button>`).join('<br>') + (result.links.length > 20 ? `<br>e mais ${result.links.length - 20}` : '') : 'Nenhum link quebrado') + ignored)
             + row(!result.alt, 'Descrição das imagens', result.alt ? `<a href="media.php?filtro=sem-descricao">${plural(result.alt, 'imagem sem descrição', 'imagens sem descrição')}</a>` : 'Todas têm descrição')
             + row(result.gd, 'Redimensionar imagens', result.gd ? 'Extensão gd ativa' : 'Sem a extensão gd do PHP, <code>?resize</code> não funciona');
     } catch (e) {
@@ -78,6 +79,13 @@ function renderSessions() {
 document.addEventListener('click', (event) => {
     const redirect = event.target.closest('[data-redirect]');
     const session = event.target.closest('[data-session]');
+    const link = event.target.closest('[data-ignore], [data-unignore]');
+    if (link) attempt(async () => {
+        const on = link.dataset.ignore !== undefined;
+        await api('link-ignore', { target: on ? link.dataset.ignore : link.dataset.unignore, on: on ? '1' : '' });
+        await renderChecks();
+        toast(on ? 'Endereço ignorado nas verificações.' : 'O endereço volta a ser verificado.');
+    }, link);
     if (redirect) attempt(async () => {
         await api('redirect-delete', { from: redirect.dataset.redirect });
         delete PAGE.redirects[redirect.dataset.redirect];

@@ -52,6 +52,8 @@ O painel fica em `/panel`, funciona no computador e no celular e tem tema claro 
 | **Site e SEO** | Título, autoria, tema, metadados e Google Analytics, com prévia da busca e do link compartilhado |
 | **Sistema** | Atualização, cache, modo manutenção, backup, verificações, redirecionamentos, sessões e senha |
 
+Em **Sistema › Verificações**, um link para um endereço que não é do Typper pode aparecer como quebrado. Outros projetos em uma pasta do mesmo site são reconhecidos sozinhos; para os demais casos, clique em **Ignorar**.
+
 ### Como o editor salva
 
 - **Rascunhos** são salvos sozinhos enquanto você escreve.
