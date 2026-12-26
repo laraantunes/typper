@@ -105,7 +105,7 @@ function auto_seo(?\Typper\Skeleton\ContentInterface $content = null, ?\Typper\S
     $maxDescWords = config('seo_max_description') ?: 30;
     $description = config('description') ?: '';
     
-    if ($content && $autoDescription) {
+    if ($content && ($autoDescription || !empty($content->hasDescription))) {
         $contentDesc = '';
         if (isset($content->meta) && $content->meta->has('description')) {
             $contentDesc = $content->meta->get('description');

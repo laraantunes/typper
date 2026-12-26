@@ -81,6 +81,20 @@ class Content implements ContentInterface
     public $published = true;
 
     /**
+     * If true, the content will be published on a future date (publishAt)
+     *
+     * @var boolean
+     */
+    public $scheduled = false;
+
+    /**
+     * If true, the description was written by the author, not taken from the text
+     *
+     * @var boolean
+     */
+    public $hasDescription = false;
+
+    /**
      * The creation date of the content. If informed on file metadata, 
      * gets the data from there. If not, try to get it from the .md file
      *
@@ -143,7 +157,21 @@ class Content implements ContentInterface
             return $content;
         }
 
-        $content = self::parser()->parse($filePath);
+        return static::fromRaw($path, file_get_contents($filePath), $filePath);
+    }
+
+    /**
+     * Gets a Content object from the text of a file, saved or not (used by the panel preview)
+     *
+     * @param string $path
+     * @param string $raw
+     * @param string|null $filePath
+     * @return self
+     */
+    public static function fromRaw(string $path, string $raw, ?string $filePath = null): ContentInterface
+    {
+        $filePath = $filePath ?? trim(config('app.contentsPath', '/')) . "/{$path}.md";
+        $content = self::parser()->parseRaw($raw);
         $contentData = $content->getMetadata();
         $contentData['slug'] = $path;
         $contentData['filePath'] = $filePath;
@@ -167,10 +195,20 @@ class Content implements ContentInterface
         $content->content = $array['content'] ?? '';
         $content->author = $array['author'] ?? config('author');
         $content->published = FrontMatter::isPublished($array);
+        $content->scheduled = FrontMatter::status($array) === 'scheduled';
+        // YAML turns unquoted dates into numbers, that the themes can't read
+        foreach (['creationDate', 'publicationDate'] as $key) {
+            if (is_int($array[$key] ?? null)) {
+                $array[$key] = gmdate('Y-m-d H:i:s', $array[$key]);
+            }
+        }
+        if (empty($array['publicationDate']) && !empty($array['publishAt'])) {
+            $array['publicationDate'] = date('Y-m-d H:i:s', FrontMatter::timestamp($array['publishAt']));
+        }
         if (!empty($array['creationDate'])) {
             $content->creationDate = $array['creationDate'];
         } else {
-            $content->creationDate = date('Y-m-d', filemtime($content->filePath));
+            $content->creationDate = date('Y-m-d', @filemtime($content->filePath) ?: time());
         }
          
         if ($content->published) {
@@ -191,6 +229,7 @@ class Content implements ContentInterface
         } else {
             $content->meta = new Arrayy([]);
         }
+        $content->hasDescription = $content->meta->has('description');
 
         if (!empty($content->content)) {
             if (!$content->meta->has('description')) {

@@ -1,6 +1,6 @@
 <main>
     <header style="margin-bottom: 40px; border-bottom: 2px solid #007bff; display: inline-block; padding-bottom: 5px;">
-        <h2 style="margin: 0; color: #007bff;">📁 Categoria: <?= htmlspecialchars(ucfirst(basename($category->slug))) ?></h2>
+        <h2 style="margin: 0; color: #007bff;">📁 Categoria: <?= htmlspecialchars($category->title ?: ucfirst(basename($category->slug))) ?></h2>
     </header>
 
     <div class="category-list">

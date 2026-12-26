@@ -6,6 +6,7 @@ include_once "about.php";
 
 use splitbrain\phpcli\CLI;
 use splitbrain\phpcli\Options;
+use Typper\ContentStore;
 use Typper\Loader;
 
 class Typper extends CLI
@@ -46,10 +47,18 @@ class Typper extends CLI
         $options->registerOption('title', 'Category title', 't', 'title', 'edit:category');
         $options->registerOption('desc', 'Category description', 'd', 'description', 'edit:category');
 
+        $options->registerOption('slug', 'New slug (the old address redirects)', null, 'slug', 'edit:category');
+
         $options->registerCommand('list:categories', 'List all categories');
         
         $options->registerCommand('update', 'Update Typper to the latest version via GitHub');
         $options->registerCommand('version', 'Show Typper version');
+    }
+
+    /** "Minha Página" => "minha-pagina", keeping the subfolders */
+    private function path(string $text): string
+    {
+        return implode('/', array_filter(array_map([ContentStore::class, 'slug'], explode('/', $text)), 'strlen'));
     }
 
     protected function main(Options $options)
@@ -71,10 +80,10 @@ class Typper extends CLI
         if ($options->getCmd() === 'make:post' || $options->getCmd() === 'make:page') {
             $type = $options->getCmd() === 'make:post' ? 'post' : 'page';
             $args = $options->getArgs();
-            $slug = preg_replace('/[^a-z0-9\-\/]/', '', strtolower(trim($args[0])));
+            $slug = $this->path($args[0]);
             $category = $options->getOpt('category');
             if ($category) {
-                $category = preg_replace('/[^a-z0-9\-\/]/', '', strtolower(trim($category)));
+                $category = $this->path($category);
             }
             
             if (!$slug) {
@@ -113,7 +122,7 @@ class Typper extends CLI
             
             $contents_dir = __DIR__ . '/contents';
             if ($category) {
-                $category = preg_replace('/[^a-z0-9\-\/]/', '', strtolower(trim($category)));
+                $category = $this->path($category);
                 $contents_dir .= '/' . $category;
             }
             
@@ -160,6 +169,7 @@ class Typper extends CLI
             
             if ($title) {
                 $data['title'] = $title;
+                $data['siteTitle'] = $title; // the key the panel and the themes use
             }
             if ($author) {
                 $data['author'] = $author;
@@ -173,71 +183,40 @@ class Typper extends CLI
             exit;
         }
 
-        if ($options->getCmd() === 'make:category') {
-            $args = $options->getArgs();
-            $slug = preg_replace('/[^a-z0-9\-\/]/', '', strtolower(trim($args[0])));
-            $title = $options->getOpt('title') ?: ucfirst($slug);
-            $description = $options->getOpt('desc');
-
-            $catFile = __DIR__ . '/config/categories.yml';
-            $data = file_exists($catFile) ? \Symfony\Component\Yaml\Yaml::parseFile($catFile) ?? [] : [];
-
-            if (isset($data[$slug])) {
-                echo "Error: Category '{$slug}' already exists!\n";
-                exit;
+        // Same rules of the panel: accents, apostrophes, nested categories, redirects
+        if (in_array($options->getCmd(), ['make:category', 'edit:category'], true)) {
+            $path = trim($options->getArgs()[0], '/ ');
+            $categories = ContentStore::categories();
+            $current = $options->getCmd() === 'edit:category' ? ($categories[$path] ?? null) : [];
+            if ($current === null) {
+                echo "Error: Category '{$path}' not found!\n";
+                exit(1);
             }
-
-            $data[$slug] = ['title' => $title];
-            if ($description) {
-                $data[$slug]['description'] = $description;
+            $parent = strpos($path, '/') === false ? '' : dirname($path);
+            $slug = basename($path);
+            try {
+                $saved = ContentStore::saveCategory(
+                    $options->getOpt('title') ?: ($current['title'] ?? ucfirst($slug)),
+                    $options->getOpt('slug') ?: $slug,
+                    $parent,
+                    $options->getOpt('desc') ?: ($current['description'] ?? ''),
+                    $current ? $path : ''
+                );
+                echo "Category '{$saved}' " . ($current ? 'updated' : 'created') . " successfully!\n";
+            } catch (\RuntimeException $e) {
+                echo 'Error: ' . $e->getMessage() . "\n";
+                exit(1);
             }
-
-            file_put_contents($catFile, \Symfony\Component\Yaml\Yaml::dump($data));
-            
-            // Create folder
-            $contents_dir = __DIR__ . '/contents/' . $slug;
-            if (!is_dir($contents_dir)) {
-                @mkdir($contents_dir, 0755, true);
-            }
-            
-            echo "Category '{$slug}' created successfully!\n";
-            exit;
-        }
-
-        if ($options->getCmd() === 'edit:category') {
-            $args = $options->getArgs();
-            $slug = trim($args[0]);
-            $title = $options->getOpt('title');
-            $description = $options->getOpt('desc');
-
-            $catFile = __DIR__ . '/config/categories.yml';
-            $data = file_exists($catFile) ? \Symfony\Component\Yaml\Yaml::parseFile($catFile) ?? [] : [];
-
-            if (!isset($data[$slug])) {
-                echo "Error: Category '{$slug}' not found!\n";
-                exit;
-            }
-
-            if ($title) $data[$slug]['title'] = $title;
-            if ($description) $data[$slug]['description'] = $description;
-
-            file_put_contents($catFile, \Symfony\Component\Yaml\Yaml::dump($data));
-            echo "Category '{$slug}' updated successfully!\n";
             exit;
         }
 
         if ($options->getCmd() === 'list:categories') {
-            $catFile = __DIR__ . '/config/categories.yml';
-            $data = file_exists($catFile) ? \Symfony\Component\Yaml\Yaml::parseFile($catFile) ?? [] : [];
-            
-            if (empty($data)) {
-                echo "No categories found.\n";
-                exit;
+            $categories = ContentStore::categories();
+            foreach ($categories as $path => $category) {
+                echo "- {$path} ({$category['title']})\n";
             }
-            
-            foreach ($data as $slug => $cat) {
-                $title = $cat['title'] ?? 'No Title';
-                echo "- {$slug} ({$title})\n";
+            if (!$categories) {
+                echo "No categories found.\n";
             }
             exit;
         }
@@ -267,6 +246,25 @@ class Typper extends CLI
             echo $options->help();
         }
     }
+}
+
+// The CLI library only reads the options before the arguments. This accepts both orders:
+// make:post slug --category="name" and make:post --category="name" slug
+$command = array_slice($argv, 1);
+if ($command && $command[0][0] !== '-') {
+    $before = $after = [];
+    for ($i = 1; $i < count($command); $i++) {
+        if (!preg_match('/^--?[a-z]/i', $command[$i])) {
+            $after[] = $command[$i];
+            continue;
+        }
+        $before[] = $command[$i];
+        // Options with a separate value: --title "Name"
+        if (preg_match('/^(--(title|author|theme|category|desc|slug)|-[tadc])$/', $command[$i]) && isset($command[$i + 1])) {
+            $before[] = $command[++$i];
+        }
+    }
+    $argv = $_SERVER['argv'] = array_merge([$argv[0], $command[0]], $before, $after);
 }
 
 $cli = new Typper();

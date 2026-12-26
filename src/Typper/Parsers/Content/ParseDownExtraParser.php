@@ -23,7 +23,7 @@ class TypperParsedown extends ParsedownExtra
 
     /**
      * Players dos blocos de vídeo; o conteúdo do bloco (ID) vai no fim da URL.
-     * Mantenha em sincronia com videoPlugin() em panel/editor.php.
+     * Mantenha em sincronia com videoPlugin() em panel/assets/editor-embed.js.
      */
     private const VIDEO_PLAYERS = [
         'youtube'  => 'https://www.youtube.com/embed/',

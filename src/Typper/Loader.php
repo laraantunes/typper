@@ -52,6 +52,10 @@ class Loader
         if($item->isMiss()){
             $item->lock();
             $data = Content::fromPath($path);
+            // The cache would keep a scheduled content hidden after its date
+            if ($data->scheduled) {
+                return $data;
+            }
             // Stores at cache the returned data
             $this->cachePool->save($item->set($data));
         }

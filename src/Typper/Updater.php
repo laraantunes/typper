@@ -8,26 +8,38 @@ namespace Typper;
 class Updater
 {
     /**
-     * Checks for updates and performs the update if possible.
-     * @return array ['success' => bool, 'message' => string]
+     * Gets the data of the latest release on GitHub
+     *
+     * @return array|null
      */
-    public static function update(): array
+    public static function latest(?string &$error = null): ?array
     {
-        $rootDir = realpath(__DIR__ . '/../../');
-        
         $ch = curl_init('https://api.github.com/repos/laraantunes/typper/releases/latest');
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_USERAGENT, 'Typper-Updater');
         curl_setopt($ch, CURLOPT_TIMEOUT, 15);
         $apiResponse = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-        
-        if (!$apiResponse || $httpCode !== 200) {
-            return ['success' => false, 'message' => "Falha ao buscar a última versão no GitHub. HTTP: $httpCode"];
+        $releaseData = $httpCode === 200 ? json_decode((string) $apiResponse, true) : null;
+        if (!is_array($releaseData)) {
+            $error = "Falha ao buscar a última versão no GitHub. HTTP: $httpCode";
+            return null;
         }
-        
-        $releaseData = json_decode($apiResponse, true);
+        return $releaseData;
+    }
+
+    /**
+     * Checks for updates and performs the update if possible.
+     * @return array ['success' => bool, 'message' => string]
+     */
+    public static function update(): array
+    {
+        $rootDir = realpath(__DIR__ . '/../../');
+
+        $releaseData = self::latest($error);
+        if ($releaseData === null) {
+            return ['success' => false, 'message' => $error];
+        }
         $assets = $releaseData['assets'] ?? [];
         
         $zipUrl = '';
@@ -71,6 +83,11 @@ class Updater
             $zip->close();
             unlink($tempZip);
             
+            // PHP may keep the old files in memory for a while
+            if (function_exists('opcache_reset')) {
+                @opcache_reset();
+            }
+
             // Clear cache
             try {
                 $loader = new Loader();

@@ -74,23 +74,26 @@ class FrontMatter
     /**
      * Builds the raw file of a content
      *
-     * @param array $meta title, type, tags and published
+     * @param array $meta title, type, tags and published, plus any other key to write (null removes it)
      * @param array $blocks Raw blocks of an existing file, to keep its other metadata as they are
      * @param string $body
      * @return string
      */
     public static function build(array $meta, array $blocks, string $body): string
     {
-        $title = trim(preg_replace('/\s+/u', ' ', $meta['title']));
-        $header = 'title: ' . Yaml::dump($title) . "\n";
-        $header .= 'type: ' . Yaml::dump($meta['type']) . "\n";
-        if (!empty($meta['tags'])) {
-            $header .= 'tags: ' . Yaml::dump(array_values($meta['tags']), 0) . "\n";
-        }
-        $header .= 'published: ' . ($meta['published'] ? 'true' : 'false') . "\n";
+        $meta['title'] = trim(preg_replace('/\s+/u', ' ', $meta['title']));
+        $meta['tags'] = array_values($meta['tags'] ?? []) ?: null;
+        $meta['published'] = (bool) $meta['published'];
 
+        $header = '';
+        foreach ($meta as $key => $value) {
+            if ($value !== null) {
+                $isMap = is_array($value) && !array_is_list($value);
+                $header .= $isMap ? Yaml::dump([$key => $value], 4, 2) : $key . ': ' . Yaml::dump($value, 0) . "\n";
+            }
+        }
         foreach ($blocks as $key => $block) {
-            if (!in_array(strtolower($key), ['title', 'type', 'tags', 'published'], true)) {
+            if (!array_key_exists($key, $meta) && !in_array(strtolower($key), ['title', 'type', 'tags', 'published'], true)) {
                 $header .= rtrim($block) . "\n";
             }
         }
@@ -99,14 +102,38 @@ class FrontMatter
     }
 
     /**
-     * Tells if the metadata describes a published content. Without the key, it's published
+     * Tells if the metadata describes a content that visitors can see now.
+     * Without the "published" key, it's published; with "publishAt", only from that date on.
      *
      * @param array $meta
      * @return bool
      */
     public static function isPublished(array $meta): bool
     {
-        return !isset($meta['published']) || filter_var($meta['published'], FILTER_VALIDATE_BOOLEAN);
+        return self::status($meta) === 'published';
+    }
+
+    /**
+     * @param array $meta
+     * @return string published, scheduled or draft
+     */
+    public static function status(array $meta): string
+    {
+        if (isset($meta['published']) && !filter_var($meta['published'], FILTER_VALIDATE_BOOLEAN)) {
+            return 'draft';
+        }
+        return self::timestamp($meta['publishAt'] ?? null) > time() ? 'scheduled' : 'published';
+    }
+
+    /**
+     * Converts a metadata date (text, or the number YAML makes of an unquoted date) to a timestamp
+     *
+     * @param mixed $date
+     * @return int 0 when there is no valid date
+     */
+    public static function timestamp($date): int
+    {
+        return is_int($date) ? $date : (is_string($date) ? (int) strtotime($date) : 0);
     }
 
     /**

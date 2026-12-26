@@ -19,8 +19,11 @@ class Parser
             return new Document();
         }
 
-        $rawContent = file_get_contents($filePath);
-        
+        return $this->parseRaw(file_get_contents($filePath));
+    }
+
+    public function parseRaw(string $rawContent): Document
+    {
         ['meta' => $metadata, 'body' => $body] = FrontMatter::parse($rawContent);
         $markdownStr = trim($body);
 

@@ -59,9 +59,10 @@ class Router
     {
         // Gets the article path from url
         $currentDirectory = dirname($_SERVER['SCRIPT_NAME']);
-        $path = $_SERVER["REQUEST_URI"];
-        if ($currentDirectory != '/') {
-            $path = trim(str_replace($currentDirectory, '', $_SERVER["REQUEST_URI"]), '/');
+        $path = explode('?', $_SERVER["REQUEST_URI"], 2)[0];
+        // Only the start of the path is the installation folder: a slug can have the same text
+        if ($currentDirectory != '/' && strpos($path . '/', $currentDirectory . '/') === 0) {
+            $path = trim(substr($path, strlen($currentDirectory)), '/');
         }
         return new self($path);
     }
