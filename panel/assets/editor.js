@@ -213,22 +213,71 @@ const insertImage = (item) => {
     setMode(mode);
     editor.exec('addImage', { imageUrl: fileUrl(item.path), altText: item.alt || '' });
 };
-const thumb = (item) => `<button type="button" class="thumb" data-image="${esc(item.path)}" title="Inserir ${esc(item.name)}"><img src="${esc(fileUrl(item.path))}" alt="" loading="lazy"><span>${esc(item.name)}</span></button>`;
+const thumb = (item) => `<div class="media-box"><button type="button" class="thumb" data-image="${esc(item.path)}" title="Inserir ${esc(item.name)}"><img src="${esc(fileUrl(item.path))}" alt="" loading="lazy"><span>${esc(item.name)}<small>${item.alt ? esc(item.alt) : 'Sem descrição'}</small></span></button><div class="media-acts"><button type="button" class="ib" data-image-details="${esc(item.path)}" title="Detalhes e descrição" aria-label="Detalhes de ${esc(item.name)}">${icon('edit', 16)}</button><button type="button" class="ib remove" data-delete-image="${esc(item.path)}" title="Excluir imagem" aria-label="Excluir ${esc(item.name)}">${icon('trash', 16)}</button></div></div>`;
+const imageInText = (item) => body().includes(`/files/${item.path}`) || body().includes(fileUrl(item.path));
+const imageNote = (item) => imageInText(item) ? 'Ela está neste texto: remova-a daqui também.' : '';
+const elsewhere = (item) => ({ ...item, usedIn: item.usedIn.filter((c) => c.path !== state.path) });
+
+async function refreshMedia() {
+    media = null;
+    await loadMedia();
+}
+
+async function removeImage(path) {
+    const item = media.find((i) => i.path === path);
+    if (!await deleteMedia(elsewhere(item), imageNote(item))) return false;
+    await refreshMedia();
+    return true;
+}
+
+/** Nome, descrição e uso de uma imagem, sem sair do texto */
+async function imageDetails(path) {
+    const show = (dialog, close, item) => mediaDetails($('.media-info', dialog), item, {
+        note: imageNote,
+        // Renomear troca o endereço dentro dos textos gravados: o que está aberto precisa ser guardado antes
+        async beforeRename() {
+            if (!imageInText(item)) return true;
+            if (dirty() || !state.path) await save(true);
+            if (dirty() || !state.path) throw new Error('Salve o texto antes de renomear uma imagem que está nele.');
+            return true;
+        },
+        async changed(next) {
+            if (next && next !== item.path && (imageInText(item) || item.usedIn.some((c) => c.path === state.path))) {
+                clearTimeout(timer);
+                location.reload(); // Abre o texto já com o endereço novo
+                return;
+            }
+            await refreshMedia();
+            const updated = next && media?.find((i) => i.path === next);
+            if (updated) show(dialog, close, updated);
+            else close();
+        },
+    });
+    await openDialog({
+        title: 'Detalhes da imagem', ok: '', plain: true, body: '<div class="media-info"></div>',
+        ready: (dialog, close) => show(dialog, close, media.find((i) => i.path === path)),
+    });
+}
 async function loadMedia() {
     media = media || (await attempt(() => api('media')))?.items || null;
-    const own = (media || []).filter((item) => item.folder === state.path || item.usedIn.some((c) => c.path === state.path));
-    $('#media').innerHTML = state.path && own.length ? own.map(thumb).join('') : '<p class="muted" style="grid-column:1/-1">Nenhuma imagem neste conteúdo ainda.</p>';
+    const own = (media || []).filter((item) => (state.path && item.folder === state.path) || item.usedIn.some((c) => c.path === state.path) || imageInText(item));
+    $('#media').innerHTML = own.length ? own.map(thumb).join('') : '<p class="muted" style="grid-column:1/-1">Nenhuma imagem neste conteúdo ainda.</p>';
 }
 async function openLibrary() {
     await loadMedia();
     if (!media) return;
     const item = await openDialog({
         title: 'Biblioteca de mídia', wide: true, ok: '',
-        body: `<input type="search" class="input" id="lib-filter" placeholder="Nome do arquivo" aria-label="Filtrar por nome"><div class="media-grid" id="lib-grid" style="max-height:52vh;overflow:auto;padding:3px"></div>`,
+        body: `<input type="search" class="input" id="lib-filter" placeholder="Nome do arquivo" aria-label="Filtrar por nome"><div class="media-grid lib-grid" id="lib-grid"></div>`,
         ready(dialog, close) {
             const show = () => { const term = normalize($('#lib-filter', dialog).value); $('#lib-grid', dialog).innerHTML = media.filter((i) => normalize(i.path).includes(term)).map(thumb).join('') || '<p class="empty">Nenhuma imagem.</p>'; };
             $('#lib-filter', dialog).oninput = show;
-            $('#lib-grid', dialog).onclick = (event) => { const el = event.target.closest('[data-image]'); if (el) close(media.find((i) => i.path === el.dataset.image)); };
+            $('#lib-grid', dialog).onclick = async (event) => {
+                const el = event.target.closest('[data-image], [data-image-details], [data-delete-image]');
+                if (el?.dataset.image) close(media.find((i) => i.path === el.dataset.image));
+                else if (el?.dataset.imageDetails) { await imageDetails(el.dataset.imageDetails); if (media) show(); }
+                else if (el && await removeImage(el.dataset.deleteImage) && media) show();
+            };
             show();
         },
     });
@@ -294,12 +343,14 @@ function closeSide() {
 // ===== Eventos =====
 
 document.addEventListener('click', (event) => {
-    const el = event.target.closest('[data-mode], [data-side], [data-remove-tag], [data-version], #media [data-image]');
+    const el = event.target.closest('[data-mode], [data-side], [data-remove-tag], [data-version], #media [data-image], #media [data-image-details], #media [data-delete-image]');
     if (!el) return;
     if (el.dataset.mode) setMode(el.dataset.mode);
     else if (el.dataset.side) openSide(el.dataset.side);
     else if (el.dataset.removeTag !== undefined) { state.tags = state.tags.filter((t) => t !== el.dataset.removeTag); changed(); }
     else if (el.dataset.version) restoreVersion(el.dataset.version);
+    else if (el.dataset.imageDetails) imageDetails(el.dataset.imageDetails);
+    else if (el.dataset.deleteImage) removeImage(el.dataset.deleteImage);
     else if (el.dataset.image) insertImage(media.find((i) => i.path === el.dataset.image));
 });
 titleField.oninput = () => { if (slugAuto) slugField.value = slugify(titleField.value); changed(); };

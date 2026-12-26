@@ -24,6 +24,7 @@ const ICONS = {
     double: '<rect x="3" y="3" width="13" height="13" rx="2"/><path d="M20 8v12H8M9.5 6.5v6M6.5 9.5h6"/>',
     trash: '<path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14"/>',
     undo: '<path d="M8 5 4 9l4 4"/><path d="M4 9h10a5 5 0 0 1 0 10h-3"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     check: '<path d="m5 12 5 5 9-10"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -56,6 +57,7 @@ function toast(text, { bad = false, action = '', run = null } = {}) {
         box = document.createElement('div');
         box.id = 'toasts';
         box.setAttribute('role', 'status');
+        box.popover = 'manual';
         document.body.append(box);
     }
     const item = document.createElement('div');
@@ -65,6 +67,9 @@ function toast(text, { bad = false, action = '', run = null } = {}) {
     buttons.at(-1).onclick = () => item.remove();
     if (action) buttons[0].onclick = () => { item.remove(); run(); };
     box.append(item);
+    // Reabre por cima de um diálogo que esteja aberto
+    if (box.matches(':popover-open')) box.hidePopover();
+    box.showPopover?.();
     setTimeout(() => item.remove(), bad || action ? 10000 : 4500);
 }
 
@@ -85,15 +90,15 @@ async function attempt(run, button = null) {
  * Abre um diálogo com um formulário. "submit" recebe o formulário e fecha o diálogo se não houver erro.
  * Devolve uma promessa com o resultado do submit, ou null se for cancelado
  */
-function openDialog({ title, body, ok = 'Confirmar', okClass = 'primary', extra = '', wide = false, submit = () => true, ready = null }) {
+function openDialog({ title, body, ok = 'Confirmar', okClass = 'primary', extra = '', wide = false, plain = false, submit = () => true, ready = null }) {
     return new Promise((resolve) => {
         const dialog = document.createElement('dialog');
         if (wide) dialog.className = 'wide';
         dialog.setAttribute('aria-label', title);
-        dialog.innerHTML = `<form method="dialog"><h2>${esc(title)}</h2>${body}<p class="notice bad" role="alert" hidden></p><div class="buttons">${extra}<button type="button" class="btn" data-cancel>${ok ? 'Cancelar' : 'Fechar'}</button>${ok ? `<button type="submit" class="btn ${okClass}">${esc(ok)}</button>` : ''}</div></form>`;
+        dialog.innerHTML = `<${plain ? 'div class="plain"' : 'form method="dialog"'}><h2>${esc(title)}</h2>${body}<p class="notice bad" role="alert" hidden></p><div class="buttons">${extra}<button type="button" class="btn" data-cancel>${ok ? 'Cancelar' : 'Fechar'}</button>${ok ? `<button type="submit" class="btn ${okClass}">${esc(ok)}</button>` : ''}</div></${plain ? 'div' : 'form'}>`;
         document.body.append(dialog);
         let result = null;
-        const form = $('form', dialog);
+        const form = dialog.firstElementChild;
         const close = (value = null) => { result = value; dialog.close(); };
         $('[data-cancel]', dialog).onclick = () => close();
         dialog.addEventListener('close', () => { dialog.remove(); resolve(result); });
@@ -120,6 +125,51 @@ function openDialog({ title, body, ok = 'Confirmar', okClass = 'primary', extra 
 
 const confirmDialog = (title, text, ok, danger = true) => openDialog({ title, body: `<p>${esc(text)}</p>`, ok, okClass: danger ? 'danger' : 'primary' });
 
+/** Pergunta e exclui uma imagem. "note" avisa de um uso que a biblioteca ainda não conhece */
+async function deleteMedia(item, note = '') {
+    const used = item.usedIn.map((c) => `“${c.title}”`);
+    const where = used.length ? `Ela aparece em ${used.slice(0, 3).join(', ')}${used.length > 3 ? ` e mais ${used.length - 3}` : ''}, e vai ficar quebrada ${used.length === 1 ? 'nesse conteúdo' : 'nesses conteúdos'}.` : note ? '' : 'Ela não aparece em nenhum conteúdo.';
+    if (!await confirmDialog(`Excluir ${item.name}?`, [where, note, 'Não dá para desfazer.'].filter(Boolean).join(' '), 'Excluir imagem')) return false;
+    const done = await attempt(() => api('media-delete', { path: item.path }));
+    if (done) toast('Imagem excluída.');
+    return !!done;
+}
+
+const fileSize = (bytes) => bytes > 1048576 ? `${(bytes / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+/**
+ * Detalhes de uma imagem: nome, descrição, onde aparece, copiar e excluir (página Mídia e editor).
+ * changed(path) roda depois de cada mudança, com o endereço novo ou '' se foi excluída.
+ * beforeRename() pode impedir a troca do nome; note(item) devolve um aviso para a exclusão
+ */
+function mediaDetails(box, item, { changed, beforeRename = () => true, note = () => '' }) {
+    box.innerHTML = `<img src="${esc(fileUrl(item.path))}" alt="${esc(item.alt)}">
+        <p class="muted">${item.width ? `${item.width} × ${item.height} px · ` : ''}${fileSize(item.bytes)} · ${fullDate(item.modified * 1000)}</p>
+        <form data-rename><label for="m-name">Nome do arquivo</label><div class="inline"><input class="input mono" id="m-name" required value="${esc(item.name)}"><button class="btn">Renomear</button></div></form>
+        <form data-alt><label for="m-alt">Descrição da imagem</label><div class="inline"><input class="input" id="m-alt" value="${esc(item.alt)}"><button class="btn">Salvar</button></div><p class="help">Lida por leitores de tela e buscadores. Usada quando a imagem é inserida em um texto.</p></form>
+        <div><h2 class="label">Aparece em</h2>${item.usedIn.length ? `<ul>${item.usedIn.map((c) => `<li><a href="${esc(editorUrl(c.path))}">${esc(c.title)}</a></li>`).join('')}</ul>` : '<p class="muted">Nenhum conteúdo.</p>'}</div>
+        <div class="buttons"><button type="button" class="btn" data-copy-url>${icon('copy')}Copiar endereço</button><button type="button" class="btn danger" data-remove>${icon('trash')}Excluir</button></div>`;
+    $('[data-rename]', box).onsubmit = (event) => {
+        event.preventDefault();
+        attempt(async () => {
+            if (!await beforeRename(item)) return;
+            const { path } = await api('media-rename', { path: item.path, name: $('#m-name', box).value });
+            toast('Imagem renomeada. Os textos que a usam foram atualizados.');
+            await changed(path);
+        }, $('[data-rename] button', box));
+    };
+    $('[data-alt]', box).onsubmit = (event) => {
+        event.preventDefault();
+        attempt(async () => {
+            await api('media-alt', { path: item.path, alt: $('#m-alt', box).value });
+            toast('Descrição salva.');
+            await changed(item.path);
+        }, $('[data-alt] button', box));
+    };
+    $('[data-copy-url]', box).onclick = async () => { await copyText(fileUrl(item.path)); toast('Endereço copiado.'); };
+    $('[data-remove]', box).onclick = async () => { if (await deleteMedia(item, note(item))) await attempt(() => changed('')); };
+}
+
 function when(seconds) {
     const date = new Date(seconds * 1000);
     const minutes = Math.round((Date.now() - date) / 60000);
@@ -136,7 +186,7 @@ async function copyText(text) {
     } catch (e) { // Sem HTTPS o navegador não libera a área de transferência
         const field = document.createElement('textarea');
         field.value = text;
-        ($('dialog[open]') || document.body).append(field);
+        ($$('dialog[open]').at(-1) || document.body).append(field);
         field.select();
         document.execCommand('copy');
         field.remove();

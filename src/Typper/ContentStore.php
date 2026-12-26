@@ -464,6 +464,17 @@ class ContentStore
                 @touch($file, $modified);
             }
         }
+        // Changes that were not published yet are kept apart from the files
+        foreach (glob(self::data('autosave/*.json')) ?: [] as $file) {
+            $data = json_decode((string) file_get_contents($file), true);
+            if (!is_array($data) || !is_string($data['body'] ?? null)) {
+                continue;
+            }
+            $changed = $change($data['body']);
+            if ($changed !== $data['body']) {
+                self::write($file, json_encode(['body' => $changed] + $data, JSON_UNESCAPED_UNICODE));
+            }
+        }
     }
 
     public static function valid(string $path): bool
