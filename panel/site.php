@@ -11,7 +11,7 @@ $site = is_file($file) ? (Yaml::parseFile($file) ?: []) : [];
 $themes = [];
 foreach (glob(__DIR__ . '/../themes/*', GLOB_ONLYDIR) ?: [] as $dir) {
     $image = glob($dir . '/screenshot.{png,jpg,jpeg,webp}', GLOB_BRACE)[0] ?? '';
-    $themes[basename($dir)] = $image ? base_path() . '/themes/' . basename($dir) . '/' . basename($image) : '';
+    $themes[basename($dir)] = $image ? base_path() . '/themes/' . basename($dir) . '/' . basename($image) . '?v=' . filemtime($image) : '';
 }
 $value = fn($key, $default = '') => h($site[$key] ?? $default);
 $check = fn($key) => empty($site[$key]) ? '' : ' checked';
