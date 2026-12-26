@@ -195,9 +195,9 @@ dialog .notes { max-height: 260px; overflow: auto; white-space: pre-wrap; font-s
 .pal-title, .pal-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pal-title { font-weight: 500; }
 .pal-sub { color: var(--muted); font-size: 13px; }
-.pal-hint { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 19px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.pal-hint { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; padding: 10px 19px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.pal-hint span { white-space: nowrap; }
 .pal-hint kbd { margin-right: 3px; color: var(--ink); }
-.pal-pre { margin-left: auto; }
 
 /* Editor */
 .editor-page { display: flex; flex-direction: column; height: 100dvh; }
@@ -289,6 +289,8 @@ dialog .notes { max-height: 260px; overflow: auto; white-space: pre-wrap; font-s
 .sr-only { position: absolute; width: 1px; height: 1px; margin: 0 !important; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pill { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 2px 10px; padding: 4px 11px 4px 9px; border-radius: 999px; background: var(--soft); color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: none; }
 .pill:hover { background: var(--accent); color: var(--on); }
+#version-text { margin: 6px 0 8px; }
+#version-text:not([hidden]) + .pill { margin-left: 0; }
 .about-id { display: flex; align-items: center; gap: 16px; }
 .about-logo { display: grid; place-items: center; flex: none; width: 60px; height: 60px; border: 1px solid #37336d; border-radius: 16px; background: #17153a; color: #00f2fe; }
 .about-name { font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }

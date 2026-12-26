@@ -327,7 +327,7 @@ const Palette = {
         dialog.innerHTML = `<div class="pal-box">
             <div class="pal-in">${icon('search', 20)}<input type="text" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-label="Pesquisar" placeholder="Pesquisar conteúdos, categorias, tags ou comandos…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" class="pal-x" title="Fechar (Esc)" aria-label="Fechar busca">${icon('x', 16)}</button></div>
             <div class="pal-list" id="pal-list" role="listbox" aria-label="Resultados"></div>
-            <div class="pal-hint"><span><kbd>↑</kbd><kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> abrir</span><span><kbd>Tab</kbd> ver no site, copiar</span><span><kbd>Esc</kbd> fechar</span><span class="pal-pre"><kbd>&gt;</kbd> comandos <kbd>/</kbd> categorias <kbd>#</kbd> tags</span></div>
+            <div class="pal-hint"><span><kbd>↑</kbd><kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> abrir</span><span><kbd>Tab</kbd> ações</span><span><kbd>Esc</kbd> fechar</span><span><kbd>&gt;</kbd> comandos</span><span><kbd>/</kbd> categorias</span><span><kbd>#</kbd> tags</span></div>
         </div>`;
         document.body.append(dialog);
         this.input = $('input', dialog);
