@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="<?= rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') ?: '/' ?>/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="<?= rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') ?>/icon.svg" type="image/svg+xml">
     
     <!-- Helpers de SEO e Google Analytics -->
     <?php auto_seo($content ?? null, $category ?? null); ?>
@@ -120,6 +120,6 @@
         <h1><a href="<?= rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') ?: '/' ?>" style="color: inherit; text-decoration: none;"><?= htmlspecialchars(config('siteTitle') ?: 'Typper Site') ?></a></h1>
         <nav>
             <a href="<?= rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') ?: '/' ?>">Início</a>
-            <a href="<?= rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') ?: '/' ?>/panel">Painel Admin</a>
+            <a href="<?= rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') ?>/panel">Painel Admin</a>
         </nav>
     </header>

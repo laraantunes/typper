@@ -20,7 +20,7 @@
                         if (trim($tag)):
                             $cleanTag = trim($tag);
                     ?>
-                        <a href="<?= rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') ?: '/' ?>/tag/<?= urlencode($cleanTag) ?>" class="tag" style="text-decoration: none; transition: background 0.2s;" onmouseover="this.style.background='#cce5ff'" onmouseout="this.style.background='#eef'">#<?= htmlspecialchars($cleanTag) ?></a>
+                        <a href="<?= rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') ?>/tag/<?= urlencode($cleanTag) ?>" class="tag" style="text-decoration: none; transition: background 0.2s;" onmouseover="this.style.background='#cce5ff'" onmouseout="this.style.background='#eef'">#<?= htmlspecialchars($cleanTag) ?></a>
                     <?php 
                         endif;
                     endforeach; 

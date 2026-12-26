@@ -14,7 +14,7 @@
                 <?php foreach ($contents as $item): ?>
                     <article style="padding: 20px; background: #fff; border: 1px solid #eee; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
                         <h3 style="margin: 0 0 10px 0; font-size: 1.5em;">
-                            <a href="<?= rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') ?: '/' ?>/<?= htmlspecialchars($item->slug) ?>" style="color: #222; text-decoration: none;">
+                            <a href="<?= rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') ?>/<?= htmlspecialchars($item->slug) ?>" style="color: #222; text-decoration: none;">
                                 <?= htmlspecialchars($item->title ?? 'Sem título') ?>
                             </a>
                         </h3>
@@ -30,7 +30,7 @@
                         <?php endif; ?>
                         
                         <div style="margin-top: 15px;">
-                            <a href="<?= rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') ?: '/' ?>/<?= htmlspecialchars($item->slug) ?>" style="color: #007bff; text-decoration: none; font-weight: bold;">Ler mais &rarr;</a>
+                            <a href="<?= rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') ?>/<?= htmlspecialchars($item->slug) ?>" style="color: #007bff; text-decoration: none; font-weight: bold;">Ler mais &rarr;</a>
                         </div>
                     </article>
                 <?php endforeach; ?>

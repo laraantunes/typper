@@ -29,7 +29,7 @@
             <?php else: ?>
                 <div style="display: grid; gap: 15px;">
                     <?php foreach ($categories as $cat): ?>
-                        <a href="<?= rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') ?: '/' ?>/<?= htmlspecialchars($cat->slug) ?>" 
+                        <a href="<?= rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') ?>/<?= htmlspecialchars($cat->slug) ?>" 
                            style="display: block; padding: 15px; background: #fff; border: 1px solid #ddd; border-radius: 8px; text-decoration: none; color: inherit; transition: transform 0.2s, box-shadow 0.2s;"
                            onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.1)';"
                            onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
@@ -61,7 +61,7 @@
                     <?php foreach ($uncategorized as $item): ?>
                         <li style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #eee;">
                             <h4 style="margin: 0 0 5px 0; font-size: 1.2em;">
-                                <a href="<?= rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') ?: '/' ?>/<?= htmlspecialchars($item->slug) ?>" style="color: #222; text-decoration: none;">
+                                <a href="<?= rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') ?>/<?= htmlspecialchars($item->slug) ?>" style="color: #222; text-decoration: none;">
                                     <?= htmlspecialchars($item->title ?? 'Sem título') ?>
                                 </a>
                             </h4>
