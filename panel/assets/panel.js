@@ -288,8 +288,9 @@ const Palette = {
         { title: 'Ir para Conteúdos', href: 'index.php' },
         { title: 'Ir para Mídia', href: 'media.php' },
         { title: 'Ajustar site e SEO', href: 'site.php' },
-        { title: 'Trocar o tema do site', href: 'site.php#theme' },
         { title: 'Ir para Sistema', href: 'system.php' },
+        { title: 'Verificar atualizações', href: 'system.php#update' },
+        { title: 'Trocar o tema do site', href: 'site.php#theme' },
         { title: 'Baixar backup', href: 'api.php?action=backup' },
         { title: 'Alterar senha', href: 'system.php#current' },
         { title: 'Limpar cache', run: () => attempt(async () => { await api('cache', {}); toast('Cache limpo.'); }) },
@@ -412,7 +413,7 @@ const Palette = {
             const here = this.commands.map((c) => ({ icon: 'go', title: c.title, sub: 'Nesta tela', run: c.run, key: c.key ? `${MOD} ${c.key}` : '' }));
             const names = here.map((c) => c.title);
             const all = here.concat(this.globals.filter((c) => !names.includes(c.title)).map((c) => ({ icon: c.isNew ? 'plus' : 'go', ...c }))).filter((c) => has(c.title));
-            groups.push(['Comandos', !mode && !term ? all.slice(0, 7) : all]);
+            groups.push(['Comandos', all]);
         }
         if (!mode && term) groups.push(['Criar', [{ icon: 'plus', title: `Criar conteúdo “${term}”`, href: `editor.php?title=${encodeURIComponent(term)}` }]]);
 

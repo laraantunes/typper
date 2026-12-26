@@ -48,7 +48,7 @@ O painel fica em `/panel`, funciona no computador e no celular e tem tema claro 
 | --- | --- |
 | **Conteúdos** | Lista por categoria, situação e tag; publicar, mover, duplicar e excluir vários de uma vez; lixeira |
 | **Editor** | Modo visual, Markdown e prévia no tema; publicação, SEO, mídia e histórico |
-| **Mídia** | Todas as imagens, com nome, descrição e onde aparecem |
+| **Mídia** | Todas as imagens, com nome, descrição e onde aparecem; também dá para editar e excluir pelo editor |
 | **Site e SEO** | Título, autoria, tema, metadados e Google Analytics, com prévia da busca e do link compartilhado |
 | **Sistema** | Atualização, cache, modo manutenção, backup, verificações, redirecionamentos, sessões e senha |
 
@@ -65,7 +65,7 @@ O painel fica em `/panel`, funciona no computador e no celular e tem tema claro 
 | `Ctrl+K` / `⌘K` | Buscar e executar comandos |
 | `Ctrl+S` / `⌘S` | Salvar |
 
-Na busca, comece com `>` para ver só comandos, `/` para categorias e `#` para tags.
+Na busca, comece com `>` para ver só comandos, `/` para categorias e `#` para tags. Os comandos levam a qualquer tela e fazem tarefas como limpar o cache, baixar o backup e verificar atualizações.
 
 ### Esqueci a senha
 
@@ -73,7 +73,7 @@ Apague o arquivo `panel/data/auth.enc` no servidor e acesse `/panel`: o Typper p
 
 ## 🔄 Atualização
 
-Em **Sistema › Verificar atualização**, ou pelo terminal com `php typper.php update`. Conteúdos, imagens, configurações e temas próprios não são alterados.
+Em **Sistema › Verificar atualização**, pelo comando **Verificar atualizações** do `Ctrl+K` ou pelo terminal com `php typper.php update`. Conteúdos, imagens, configurações e temas próprios não são alterados.
 
 **Da versão 1.x para a 2.0:** não é preciso converter nada, os arquivos e os temas continuam os mesmos. Como o painel 1.x não faz backup, copie antes as pastas `contents`, `files`, `config` e `themes`. Os arquivos antigos do painel são removidos quando ele é aberto pela primeira vez.
 

@@ -14,7 +14,7 @@ async function checkUpdate() {
     const done = await openDialog({
         title: `Atualizar para ${release.tag}`,
         ok: 'Atualizar agora',
-        body: `<div class="notes">${esc(release.notes)}</div><label class="check"><input type="checkbox" id="u-backup" checked><span><strong>Guardar um backup antes</strong><small>Fica em panel/data/backups</small></span></label><p class="muted">Seus conteúdos, imagens, temas e configurações não são alterados.</p>`,
+        body: `<div class="notes">${release.notes}</div><label class="check"><input type="checkbox" id="u-backup" checked><span><strong>Guardar um backup antes</strong><small>Fica em panel/data/backups</small></span></label><p class="muted">Seus conteúdos, imagens, temas e configurações não são alterados.</p>`,
         submit: (form) => api('update', { backup: $('#u-backup', form).checked ? '1' : '' }),
     });
     if (done) location.reload();
@@ -110,7 +110,7 @@ $('#password-form').onsubmit = (event) => {
 
 Palette.commands = [
     { title: 'Limpar cache', run: clearCache },
-    { title: 'Verificar atualização', run: checkUpdate },
+    { title: 'Verificar atualizações', run: checkUpdate },
     { title: 'Restaurar backup', run: () => $('#restore').click() },
 ];
 renderMaintenance();
@@ -118,3 +118,7 @@ renderChecks();
 renderRedirects();
 renderSessions();
 if (location.hash === '#current') $('#current').focus();
+if (location.hash === '#update') { // Vem do Ctrl+K; sem o hash, recarregar não verifica de novo
+    history.replaceState(null, '', location.pathname);
+    checkUpdate();
+}

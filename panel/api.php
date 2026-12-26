@@ -132,7 +132,9 @@ $read = [
         if (!$release) {
             throw new \RuntimeException($error);
         }
-        return ['tag' => $release['tag_name'], 'notes' => (string) ($release['body'] ?? ''), 'newer' => version_compare(ltrim($release['tag_name'], 'v'), ltrim($version, 'v'), '>')];
+        // Safe mode: the text comes from GitHub, so its HTML is escaped
+        $notes = (new \ParsedownExtra())->setSafeMode(true)->text((string) ($release['body'] ?? ''));
+        return ['tag' => $release['tag_name'], 'notes' => str_replace('<a href=', '<a target="_blank" rel="noopener" href=', $notes), 'newer' => version_compare(ltrim($release['tag_name'], 'v'), ltrim($version, 'v'), '>')];
     },
 ];
 

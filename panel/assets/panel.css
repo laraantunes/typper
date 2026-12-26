@@ -163,7 +163,12 @@ dialog.wide { width: min(860px, calc(100vw - 32px)); }
 dialog > form, dialog > .plain, .media-info { display: flex; flex-direction: column; gap: 16px; }
 dialog .buttons { justify-content: flex-end; }
 dialog .buttons .danger { margin-right: auto; }
-dialog .notes { max-height: 260px; overflow: auto; white-space: pre-wrap; font-size: 14px; }
+dialog .notes { max-height: 260px; overflow: auto; overflow-wrap: anywhere; font-size: 14px; }
+dialog .notes > * { margin: 0 0 10px; }
+dialog .notes :is(h1, h2, h3) { margin-top: 16px; font-size: 15px; font-weight: 600; }
+dialog .notes > :first-child { margin-top: 0; }
+dialog .notes ul { padding-left: 20px; }
+dialog .notes li + li { margin-top: 4px; }
 #toasts { position: fixed; inset: auto 20px 20px auto; z-index: 60; margin: 0; padding: 0; border: 0; background: none; overflow: visible; display: flex; flex-direction: column; gap: 8px; max-width: min(420px, calc(100vw - 40px)); }
 .toast { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #17153a; color: #fff; font-size: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
 .toast.bad { background: #8d1530; }
