@@ -20,6 +20,24 @@ function render() {
     $('#site-status').textContent = dirty ? 'Alterações não salvas' : '';
 }
 
+/** A imagem que as redes encontram na página inicial: a do cartão ou, sem ela, o ícone do site */
+async function loadShareImage() {
+    const home = new URL(`${PANEL.base}/`, location.origin);
+    const box = $('#share-image');
+    try {
+        const page = new DOMParser().parseFromString(await (await fetch(home)).text(), 'text/html');
+        const card = $('meta[property="og:image"], meta[name="twitter:image"]', page)?.getAttribute('content');
+        const source = card || $('link[rel="apple-touch-icon"], link[rel~="icon"]', page)?.getAttribute('href');
+        box.hidden = true;
+        if (!source) return;
+        const image = new Image();
+        image.alt = '';
+        image.className = card ? '' : 'share-icon';
+        image.onload = () => { box.replaceChildren(image); box.hidden = false; };
+        image.src = new URL(source, home);
+    } catch (e) { /* Sem a página inicial, a prévia fica só com o texto */ }
+}
+
 const save = () => form.requestSubmit();
 form.addEventListener('input', render);
 form.onsubmit = (event) => {
@@ -29,6 +47,7 @@ form.onsubmit = (event) => {
         await api('site', Object.fromEntries(new FormData(form)));
         saved = sent;
         render();
+        loadShareImage(); // O tema pode ter mudado
         toast('Alterações salvas.');
     }, $('[type="submit"]', form));
 };
@@ -52,3 +71,4 @@ Palette.commands = [
 ];
 if (location.hash === '#theme') setTimeout(() => $('input[name="theme"]:checked, input[name="theme"]')?.focus());
 render();
+loadShareImage();

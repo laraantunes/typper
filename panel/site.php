@@ -58,7 +58,7 @@ panel_head('Site e SEO');
             </div>
             <aside class="stack side-col" aria-label="Prévia">
                 <section class="card"><h2 class="label">Na busca</h2><div class="serp"><div class="muted" id="serp-url"></div><div class="serp-title" id="serp-title"></div><div id="serp-text"></div></div></section>
-                <section class="card"><h2 class="label">Ao compartilhar o link</h2><div class="share" id="share"><div class="share-image"><?= icon('pen', 56) ?></div><div class="share-text"><div class="muted" id="share-host"></div><strong id="share-title"></strong></div></div><p class="muted" id="share-off" hidden>Sem o cartão, as redes mostram só o endereço.</p></section>
+                <section class="card"><h2 class="label">Ao compartilhar o link</h2><div class="share" id="share"><div class="share-image" id="share-image" hidden></div><div class="share-text"><div class="muted" id="share-host"></div><strong id="share-title"></strong></div></div><p class="muted" id="share-off" hidden>Sem o cartão, as redes mostram só o endereço.</p></section>
             </aside>
         </div>
     </form>
