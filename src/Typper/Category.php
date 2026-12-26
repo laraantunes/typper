@@ -133,7 +133,9 @@ class Category implements CategoryInterface
             return static::$categories;
         }
 
-        $categoriesArray = Yaml::parseFile('config/categories.yml');
+        // A new site has no categories file yet (or it is empty)
+        $categoriesFile = 'config/categories.yml';
+        $categoriesArray = is_file($categoriesFile) ? (Yaml::parseFile($categoriesFile) ?: []) : [];
         static::$categories = [];
         foreach ($categoriesArray as $slug => $category) {
             $category['slug'] = $slug;
