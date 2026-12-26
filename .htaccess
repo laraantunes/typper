@@ -1,5 +1,10 @@
 RewriteEngine On
 
+# Internal data is never served: panel key, password and sessions, cache, settings and code
+RewriteRule ^(panel/data|cache|config|vendor|src)(/|$) - [F,L,NC]
+# Hidden files (.git, .env, .key...), except .well-known (SSL certificates)
+RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+
 # PWA (panel): the manifest and the service worker are never cached, so the installed
 # app picks up new names and icons right away
 <IfModule mod_headers.c>

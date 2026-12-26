@@ -1,7 +1,8 @@
 <?php
 // session.php - Centralized session configuration for Typper Panel
 
-$session_path = __DIR__ . '/data/sessions';
+require_once __DIR__ . '/data_guard.php';
+$session_path = typper_protect_data_dir() . '/sessions';
 require_once __DIR__ . '/../vendor/autoload.php';
 if (!is_dir($session_path)) {
     @mkdir($session_path, 0755, true);

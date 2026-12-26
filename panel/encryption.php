@@ -1,6 +1,8 @@
 <?php
 // encryption.php - Encryption utility for Typper Panel credentials
 
+require_once __DIR__ . '/data_guard.php';
+
 class TypperEncryption {
     private static $key_file = __DIR__ . '/data/.key';
     private static $cipher = 'aes-256-cbc';
@@ -9,9 +11,7 @@ class TypperEncryption {
      * Retrieve or generate the encryption key.
      */
     private static function getKey() {
-        if (!file_exists(dirname(self::$key_file))) {
-            @mkdir(dirname(self::$key_file), 0755, true);
-        }
+        typper_protect_data_dir();
         
         if (!file_exists(self::$key_file)) {
             // Generate a secure random 32-byte key (256 bits)
