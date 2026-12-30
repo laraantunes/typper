@@ -49,7 +49,7 @@ panel_head('Entrar');
 ?>
 <body class="door">
 <main class="card stack">
-    <h1 class="door-brand"><?= icon('pen', 28) ?>Typper</h1>
+    <h1 class="door-brand"><?= icon('logo', 28) ?>Typper</h1>
     <?php if ($error): ?><p class="notice bad" role="alert"><?= h($error) ?></p><?php endif; ?>
     <form method="POST" class="stack">
         <div><label for="username">Usuário</label><input class="input" id="username" name="username" autocomplete="username" required autofocus value="<?= h($_POST['username'] ?? '') ?>"></div>

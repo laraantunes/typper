@@ -71,7 +71,7 @@ panel_head('Sistema');
         </section>
         <section class="card about">
             <h2 class="sr-only">Sobre</h2>
-            <div class="about-id"><span class="about-logo"><?= icon('pen', 30) ?></span><div><strong class="about-name">Typper</strong><p class="muted">Um CMS minimalista baseado em Markdown.</p></div></div>
+            <div class="about-id"><span class="about-logo"><?= icon('logo', 30) ?></span><div><strong class="about-name">Typper</strong><p class="muted">Um CMS minimalista baseado em Markdown.</p></div></div>
             <div class="buttons"><a class="btn" href="https://github.com/laraantunes/typper" target="_blank" rel="noopener"><?= icon('github') ?>GitHub</a><a class="btn" href="https://laralabs.dev" target="_blank" rel="noopener"><img src="laralabs-icon.png" alt="" width="18" height="18">Laralabs</a></div>
         </section>
     </div>

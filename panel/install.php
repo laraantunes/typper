@@ -49,7 +49,7 @@ panel_head('Instalação');
 ?>
 <body class="door">
 <main class="card stack">
-    <h1 class="door-brand"><?= icon('pen', 28) ?>Typper</h1>
+    <h1 class="door-brand"><?= icon('logo', 28) ?>Typper</h1>
     <?php if ($success): ?>
         <p class="notice ok">Configuração concluída!</p>
         <a class="btn primary" href="login.php">Entrar no painel</a>

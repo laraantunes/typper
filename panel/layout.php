@@ -4,6 +4,7 @@
 function icon(string $name, int $size = 18): string
 {
     static $paths = [
+        'logo' => '<path d="M8.2 4.6L6.2 16.4M14.2 4.6L12.2 16.4M4.4 8.3H16.4M3.8 12.8H15.8M15.6 19.4H20.2" stroke-width="2.5"/>',
         'pen' => '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
         'file' => '<path d="M14 3H6v18h12V7Z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
         'image' => '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/>',
@@ -38,9 +39,9 @@ function panel_head(string $title, string $extra = ''): void
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap">
     <?= $extra ?>
     <link rel="stylesheet" href="assets/panel.css?v=<?= h($version) ?>">
-    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="icon" href="icon.svg?v=3" type="image/svg+xml">
     <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
     <meta name="theme-color" content="#0f0c29">
 </head>
     <?php
@@ -54,7 +55,7 @@ function panel_menu(string $active): void
     $items = ['index' => ['index.php', 'file', 'Conteúdos'], 'media' => ['media.php', 'image', 'Mídia'], 'site' => ['site.php', 'globe', 'Site e SEO'], 'system' => ['system.php', 'settings', 'Sistema']];
     ?>
 <aside class="side" id="side">
-    <a class="brand" href="index.php"><?= icon('pen', 24) ?>Typper</a>
+    <a class="brand" href="index.php"><?= icon('logo', 24) ?>Typper</a>
     <button type="button" class="btn side-search" data-palette><?= icon('search') ?><span>Buscar</span><kbd data-mod-k>Ctrl K</kbd></button>
     <a class="btn side-new" href="editor.php"><?= icon('plus') ?>Novo conteúdo</a>
     <nav aria-label="Painel">
