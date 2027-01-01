@@ -73,7 +73,6 @@ class Updater
         curl_setopt($ch, CURLOPT_TIMEOUT, 60); // 60 segundos max para baixar
         curl_exec($ch);
         $curlError = curl_error($ch);
-        curl_close($ch);
         fclose($fp);
         
         if ($curlError || filesize($tempZip) < 1024) {

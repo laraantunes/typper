@@ -173,7 +173,6 @@ class TypperParsedown extends ParsedownExtra
         $imageOrig = @imagecreatefromstring(file_get_contents($source));
         
         if (!$imageOrig) {
-            imagedestroy($imageResized);
             return;
         }
         
@@ -204,9 +203,6 @@ class TypperParsedown extends ParsedownExtra
                 imagegif($imageResized, $destination);
                 break;
         }
-        
-        imagedestroy($imageOrig);
-        imagedestroy($imageResized);
     }
 }
 
